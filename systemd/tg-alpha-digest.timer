@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TG Alpha Monitor digest every 4 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=4h
+Persistent=true
+Unit=tg-alpha-digest.service
+
+[Install]
+WantedBy=timers.target

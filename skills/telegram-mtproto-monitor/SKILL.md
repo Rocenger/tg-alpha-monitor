@@ -54,11 +54,16 @@ tg-alpha-monitor-public/
 ├── .gitignore
 ├── requirements.txt
 ├── mtproto_monitor.py
+├── reports/
+│   └── digest.py
 ├── scripts/
 │   ├── install.sh
-│   └── healthcheck.sh
+│   ├── healthcheck.sh
+│   └── send_digest.sh
 ├── systemd/
-│   └── tg-alpha-monitor.service
+│   ├── tg-alpha-monitor.service
+│   ├── tg-alpha-digest.service
+│   └── tg-alpha-digest.timer
 ├── storage/
 │   └── .gitkeep
 └── logs/
@@ -84,6 +89,16 @@ Tell the user to create Telegram API credentials:
 TG_API_ID=
 TG_API_HASH=
 TG_PHONE=
+
+# Optional digest delivery
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_HOME_CHANNEL=
+
+# Optional OpenAI-compatible LLM digest summary
+LLM_ENABLED=false
+LLM_OPENAI_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=
+LLM_PRIMARY_MODEL=gpt-4o-mini
 ```
 
 ## Configuration
@@ -169,6 +184,37 @@ If the service must survive logout/reboot:
 ```bash
 sudo loginctl enable-linger "$USER"
 ```
+
+## Digest Reports
+
+Generate a digest from recent SQLite messages:
+
+```bash
+source venv/bin/activate
+python reports/digest.py --hours 4
+```
+
+Send with Telegram Bot API:
+
+```bash
+python reports/digest.py --hours 4 --send
+```
+
+Use optional OpenAI-compatible LLM summarization:
+
+```bash
+LLM_ENABLED=true python reports/digest.py --hours 4 --llm --send
+```
+
+Run every 4 hours with systemd timer:
+
+```bash
+cp systemd/tg-alpha-digest.service systemd/tg-alpha-digest.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now tg-alpha-digest.timer
+```
+
+Keep the public digest neutral: do not embed private group IDs, user-specific trading rules, or private model/API keys in code.
 
 ## Database Inspection
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=TG Alpha Monitor digest sender
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/tg-alpha-monitor-public
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/tg-alpha-monitor-public/venv/bin/python %h/tg-alpha-monitor-public/reports/digest.py --hours 4 --send

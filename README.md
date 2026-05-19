@@ -13,6 +13,9 @@ It listens to Telegram groups/channels that **your own Telegram account has alre
   - EVM addresses: `0x...`
   - Solana-like addresses
   - `$TICKER` mentions
+- Generate optional digest reports from the local database.
+- Optionally send digests through a Telegram Bot.
+- Optionally summarize digests through an OpenAI-compatible LLM API.
 - Run under systemd with crash restart.
 - Keep secrets local by default.
 
@@ -21,7 +24,7 @@ It listens to Telegram groups/channels that **your own Telegram account has alre
 - It does **not** bypass Telegram permissions.
 - It does **not** read groups/channels your account cannot access.
 - It does **not** publish your session, database, or messages.
-- It does **not** submit data to an LLM by default.
+- It does **not** submit data to an LLM unless you explicitly enable `LLM_ENABLED=true` or pass `--llm`.
 - It does **not** trade or send messages by default.
 
 ## Security warning
@@ -77,6 +80,24 @@ Run foreground:
 python mtproto_monitor.py run
 ```
 
+Generate a local digest from recent messages:
+
+```bash
+python reports/digest.py --hours 4
+```
+
+Send the digest through a Telegram Bot:
+
+```bash
+python reports/digest.py --hours 4 --send
+```
+
+Use optional LLM summarization:
+
+```bash
+LLM_ENABLED=true python reports/digest.py --hours 4 --llm
+```
+
 ## systemd user service
 
 Install:
@@ -95,6 +116,17 @@ Check status/logs:
 systemctl --user status tg-alpha-monitor.service
 journalctl --user -u tg-alpha-monitor.service -f
 ```
+
+Optional digest timer:
+
+```bash
+cp systemd/tg-alpha-digest.service systemd/tg-alpha-digest.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now tg-alpha-digest.timer
+systemctl --user list-timers tg-alpha-digest.timer
+```
+
+The timer runs every 4 hours by default. Edit `systemd/tg-alpha-digest.service` or use your own cron/systemd schedule to change the interval.
 
 If your server may reboot without an SSH session, enable lingering:
 
@@ -126,6 +158,45 @@ Notes:
 - `monitored_groups: []` means monitor all accessible group/channel dialogs.
 - Fill `monitored_groups` to restrict scope.
 - Use `excluded_groups` / `excluded_titles` to suppress noisy or private chats.
+
+## Digest reports
+
+`reports/digest.py` reads `storage/messages.db` and produces a neutral monitoring summary.
+
+Examples:
+
+```bash
+# Print a rule-based digest
+python reports/digest.py --hours 4
+
+# Print machine-readable stats
+python reports/digest.py --hours 4 --json
+
+# Send through Bot API
+python reports/digest.py --hours 4 --send
+
+# Force LLM summary for this run
+python reports/digest.py --hours 4 --llm --send
+```
+
+Required for `--send`:
+
+```env
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_HOME_CHANNEL=
+```
+
+Optional LLM settings:
+
+```env
+LLM_ENABLED=false
+LLM_OPENAI_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=
+LLM_PRIMARY_MODEL=gpt-4o-mini
+LLM_TEMPERATURE=0.2
+```
+
+The digest module deliberately contains no private API keys, no embedded group IDs, and no user-specific trading rules.
 
 ## Query the database
 
@@ -159,8 +230,6 @@ Copy that directory to `~/.hermes/skills/devops/telegram-mtproto-monitor` or pub
 
 ## Roadmap ideas
 
-- Optional Bot delivery of digests.
-- Optional LLM summaries.
 - PostgreSQL backend.
 - Web dashboard.
 - Per-source retention policy.
