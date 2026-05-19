@@ -1,0 +1,12 @@
+{
+  "session_name": "session_monitor",
+  "monitored_groups": [],
+  "excluded_groups": [],
+  "excluded_titles": [],
+  "save_messages": true,
+  "extract_contracts": true,
+  "extract_tickers": true,
+  "db_path": "storage/messages.db",
+  "log_file": "logs/monitor.log",
+  "log_level": "INFO"
+}

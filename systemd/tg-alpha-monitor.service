@@ -1,0 +1,19 @@
+[Unit]
+Description=TG Alpha Monitor Public - Telegram MTProto listener
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/tg-alpha-monitor-public
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/tg-alpha-monitor-public/venv/bin/python %h/tg-alpha-monitor-public/mtproto_monitor.py run
+Restart=always
+RestartSec=10
+
+# Basic hardening. Relax if you add features that need more filesystem access.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

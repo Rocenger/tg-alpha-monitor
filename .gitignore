@@ -1,0 +1,16 @@
+.env
+config.json
+*.session
+*.session-journal
+storage/*
+!storage/.gitkeep
+logs/*
+!logs/.gitkeep
+*.log
+qr_login.png
+all_dialogs.json
+venv/
+__pycache__/
+*.pyc
+*.bak*
+.DS_Store
